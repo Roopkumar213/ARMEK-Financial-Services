@@ -9,27 +9,33 @@ const AuthScreen = ({ onLogin }) => {
     const [password, setPassword] = useState('');
     const [name, setName] = useState('');
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
         setError('');
         setLoading(true);
 
-        // Simulated network delay and validation
-        setTimeout(() => {
-            if (!email.includes('@')) {
-                setError('Please enter a valid email address.');
-                setLoading(false);
-                return;
-            }
-            if (password.length < 6) {
-                setError('Password must be at least 6 characters.');
-                setLoading(false);
-                return;
-            }
+        const endpoint = isLogin ? 'http://localhost:8000/auth/login' : 'http://localhost:8000/auth/signup';
+        const payload = isLogin ? { email, password } : { name, email, password };
 
-            // Success
-            onLogin({ name: name || 'User', email });
-        }, 1500);
+        try {
+            const res = await fetch(endpoint, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+
+            if (data.success) {
+                // Pass full data to handle state restoration
+                onLogin(data);
+            } else {
+                setError(data.message || 'Authentication failed');
+            }
+        } catch (err) {
+            setError('Server connection failed. Is the backend running?');
+        } finally {
+            setLoading(false);
+        }
     };
 
     return (
@@ -37,7 +43,7 @@ const AuthScreen = ({ onLogin }) => {
             {/* Left Brand Panel */}
             <div style={styles.brandPanel}>
                 <div style={styles.brandContent}>
-                    <div style={styles.logoHuge}>Orchestrator</div>
+                    <div style={styles.logoHuge}>ROVEXA</div>
                     <h1 style={styles.brandHeading}>Financial freedom,<br />orchestrated.</h1>
                     <p style={styles.brandSub}>Secure. Private. Trusted by millions.</p>
                     <div style={styles.trustBadges}>

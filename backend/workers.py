@@ -299,25 +299,75 @@ class DocumentAgent:
         try:
             # Re-using the robust ReportLab logic from the original prototype
             # But wrapping it safely
+            # PROFESSIONAL PDF GENERATION
             output_dir = "generated_letters"
             os.makedirs(output_dir, exist_ok=True)
             
             safe_name = customer_name.replace(" ", "_")
             file_path = f"{output_dir}/sanction_{safe_name}.pdf"
             
-            doc = SimpleDocTemplate(file_path, pagesize=A4)
-            styles = getSampleStyleSheet()
+            doc = SimpleDocTemplate(file_path, pagesize=A4, rightMargin=72, leftMargin=72, topMargin=72, bottomMargin=18)
             elements = []
             
-            elements.append(Paragraph("LOAN SANCTION LETTER", styles["Title"]))
-            elements.append(Spacer(1, 12))
-            elements.append(Paragraph(f"Dear {customer_name},", styles["Normal"]))
-            elements.append(Paragraph(f"We are pleased to inform you that your loan of INR {amount} has been approved.", styles["Normal"]))
-            elements.append(Paragraph(f"Tenure: {tenure} months", styles["Normal"]))
+            styles = getSampleStyleSheet()
+            styles.add(ParagraphStyle(name='RovexaTitle', parent=styles['Heading1'], fontSize=24, spaceAfter=30, textColor=colors.HexColor('#0F172A')))
+            styles.add(ParagraphStyle(name='RovexaBody', parent=styles['Normal'], fontSize=11, leading=16, spaceAfter=12))
             
+            # 1. Header (Logo & Date)
+            # Drawing a simple logo using reportlab graphics would be complex here, so we use text branding
+            elements.append(Paragraph("ROVEXA FINANCIAL", styles['RovexaTitle']))
+            elements.append(Paragraph(f"Date: {datetime.now().strftime('%d %B %Y')}", styles['RovexaBody']))
+            elements.append(Spacer(1, 20))
+            elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#E2E8F0')))
+            elements.append(Spacer(1, 30))
+            
+            # 2. Salutation
+            elements.append(Paragraph(f"Dear <b>{customer_name}</b>,", styles['RovexaBody']))
+            elements.append(Spacer(1, 10))
+            
+            # 3. Body
+            elements.append(Paragraph(
+                "We are pleased to inform you that based on your credit profile and application details, "
+                "ROVEXA Financial Technologies has <b>APPROVED</b> your loan application.", 
+                styles['RovexaBody']
+            ))
+            
+            # 4. Loan Details Table
+            data = [
+                ['Sanctioned Amount', f"INR {amount:,}"],
+                ['Tenure', f"{tenure} Months"],
+                ['Interest Rate', '12.5% p.a.'],
+                ['Processing Fee', 'INR 999.00'],
+                ['EMI Amount', 'As per schedule']
+            ]
+            
+            t = Table(data, colWidths=[200, 200])
+            t.setStyle(TableStyle([
+                ('BACKGROUND', (0, 0), (0, -1), colors.HexColor('#F8FAFC')),
+                ('TEXTCOLOR', (0, 0), (-1, -1), colors.HexColor('#334155')),
+                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('FONTNAME', (0, 0), (0, -1), 'Helvetica-Bold'),
+                ('BOTTOMPADDING', (0, 0), (-1, -1), 12),
+                ('TOPPADDING', (0, 0), (-1, -1), 12),
+                ('GRID', (0, 0), (-1, -1), 1, colors.HexColor('#E2E8F0')),
+            ]))
+            elements.append(Spacer(1, 20))
+            elements.append(t)
+            elements.append(Spacer(1, 30))
+            
+            # 5. Terms
+            elements.append(Paragraph("Terms & Conditions:", styles['Heading4']))
+            elements.append(Paragraph("1. This sanction is valid for 30 days.", styles['RovexaBody']))
+            elements.append(Paragraph("2. Disbursal is subject to final verification of original documents.", styles['RovexaBody']))
+            
+            # 6. Signature
+            elements.append(Spacer(1, 40))
+            elements.append(Paragraph("Authorized Signatory", styles['RovexaBody']))
+            elements.append(Spacer(1, 10))
+            elements.append(Paragraph("<i>S. R. Gupta</i>", styles['RovexaBody'])) 
+            elements.append(Paragraph("<b>Chief Risk Officer, ROVEXA</b>", styles['RovexaBody']))
+
             doc.build(elements)
-            
-            # (Skipping encryption for speed in this prototype rebuild, can add back if needed)
             
             return WorkerResponse(
                 success=True, 

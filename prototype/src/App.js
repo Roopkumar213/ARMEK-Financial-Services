@@ -3,6 +3,8 @@ import DashboardLayout from "./components/Layout/MainLayout";
 import AuthScreen from "./components/Auth/AuthScreen";
 import LoanWizard from "./components/Loan/LoanWizard";
 import DashboardPanel from "./components/Dashboard/DashboardPanel";
+import ProcessingView from "./components/Dashboard/ProcessingView";
+import DecisionScreen from "./components/Dashboard/DecisionScreen";
 
 /* --- BACKEND CONFIG --- */
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "http://localhost:8000/chat";
@@ -15,6 +17,10 @@ function App() {
   // --- VIEW STATE ---
   const [currentView, setCurrentView] = useState('AUTH'); // 'AUTH' | 'DASHBOARD' | 'WIZARD' | 'PROCESSING' | 'DECISION'
 
+  useEffect(() => {
+    console.log("View Changed to:", currentView);
+  }, [currentView]);
+
   // --- DATA STATE ---
   const [currentUser, setCurrentUser] = useState(null);
   const [sessionId, setSessionId] = useState(null);
@@ -22,6 +28,44 @@ function App() {
   const [rejectionReason, setRejectionReason] = useState(null);
   const [sanctionUrl, setSanctionUrl] = useState(null);
   const [history, setHistory] = useState([]); // Live Agent Logs
+
+  // --- PERSISTENCE INIT ---
+  useEffect(() => {
+    const savedUser = localStorage.getItem('rovexa_user');
+    if (savedUser) {
+      try {
+        const user = JSON.parse(savedUser);
+        setCurrentUser(user);
+
+        // FETCH STATE FROM BACKEND
+        fetch(`${BACKEND_URL.replace('/chat', '')}/state/${user.email}`)
+          .then(res => res.json())
+          .then(data => {
+            if (data.success && data.state) {
+              console.log("Restored State on Refresh:", data.state);
+              const state = data.state;
+              setSessionId(state.session_id);
+              setSessionState(state);
+              if (state.conversation_history) setHistory(state.conversation_history);
+              if (state.sanction_url) setSanctionUrl(`http://localhost:8000${state.sanction_url}`);
+
+              if (state.sanction_generated) setCurrentView('DECISION');
+              else if (state.eligibility_run) setCurrentView('PROCESSING');
+              else setCurrentView('DASHBOARD');
+            } else {
+              setCurrentView('DASHBOARD');
+            }
+          })
+          .catch(err => {
+            console.error("Failed to restore state", err);
+            setCurrentView('DASHBOARD');
+          });
+
+      } catch (e) {
+        localStorage.removeItem('rovexa_user');
+      }
+    }
+  }, []);
 
   // --- INIT ---
   useEffect(() => {
@@ -32,12 +76,35 @@ function App() {
   }, [currentUser, sessionId]);
 
   // --- AUTH HANDLERS ---
-  const handleLogin = (user) => {
+  const handleLogin = (authData) => {
+    const user = authData.user;
     setCurrentUser(user);
-    setCurrentView('DASHBOARD');
+    localStorage.setItem('rovexa_user', JSON.stringify(user));
+
+    // HYDRATE STATE IF EXISTS
+    if (authData.restored_state) {
+      console.log("Restoring Loan State:", authData.restored_state);
+      const state = authData.restored_state;
+      setSessionId(state.session_id);
+      setSessionState(state);
+      if (state.conversation_history) setHistory(state.conversation_history);
+      if (state.sanction_url) setSanctionUrl(`http://localhost:8000${state.sanction_url}`);
+
+      // Determine View
+      if (state.sanction_generated) {
+        setCurrentView('DECISION'); // or DashboardPanel
+      } else if (state.eligibility_run) {
+        setCurrentView('PROCESSING'); // Resuming mid-flow
+      } else {
+        setCurrentView('DASHBOARD');
+      }
+    } else {
+      setCurrentView('DASHBOARD');
+    }
   };
 
   const handleLogout = () => {
+    localStorage.removeItem('rovexa_user');
     setCurrentUser(null);
     setSessionId(null);
     setSessionState(null);
@@ -70,6 +137,10 @@ function App() {
 
     } catch (e) {
       console.error("Orchestration failed", e);
+      // Fallback to decision even if error, to avoid getting stuck (or show error state)
+      setTimeout(() => {
+        setCurrentView('DECISION'); // Will show empty state or previous state
+      }, 4000);
     }
   };
 
@@ -83,6 +154,7 @@ function App() {
         body: JSON.stringify({
           session_id: sessionId,
           message: message,
+          email: currentUser?.email // BIND SESSION TO USER
         }),
       });
       const data = await response.json();
@@ -133,16 +205,14 @@ function App() {
         <LoanWizard onComplete={submitApplication} />
       )}
 
-      {(currentView === 'PROCESSING' || currentView === 'DECISION') && (
-        <DashboardPanel
+      {currentView === 'PROCESSING' && (
+        <ProcessingView history={history} />
+      )}
+
+      {currentView === 'DECISION' && (
+        <DecisionScreen
           sessionState={sessionState}
-          sessionId={sessionId}
-          rejectionReason={rejectionReason}
-          sanctionUrl={sanctionUrl}
           onRestart={resetApplication}
-          // Force processing state if in processing view
-          isProcessing={currentView === 'PROCESSING'}
-          history={history}
         />
       )}
 

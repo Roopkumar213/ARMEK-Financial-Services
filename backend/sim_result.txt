@@ -1,0 +1,20 @@
+SIMULATION RESULT
+====================
+RAW RESPONSE: {"reply":"Congratulations! Your loan has been sanctioned.","ui_action":"TERMINATE","data":{"state":{"session_id":"f2923b9f-009c-45e2-b5ba-38ae5b1348c0","stage":"INIT","profile":{"name":"ConsoleUser","pan":"ABCDE1234F","monthly_income":50000,"existing_emi":0.0,"loan_amount":100000,"tenure_months":12,"email":null,"phone":null,"approved_amount":null,"max_eligible_amount":null,"monthly_emi":null,"cibil_score":null,"verified_name":null},"risk":{"income_discrepancy":false,"fake_data_detected":false,"bureau_mismatch":false,"high_foir":false,"policy_rejection":false,"rejection_reason":null},"conversation_history":[{"role":"user","content":"Start Application. My name is ConsoleUser. My PAN is ABCDE1234F. My monthly income is 50000. I want a loan of 100000 for 12 months."},{"role":"system","content":"Agent Action: EligibilityAgent (Deterministic Start: Extracted details via Fast Path.)"},{"role":"system","content":"✅ EligibilityAgent Success."},{"role":"system","content":"Agent Action: KYCAgent (Autopilot: Flow enforcement (Eligibility -> KYC))"},{"role":"system","content":"✅ KYCAgent Success."},{"role":"system","content":"Agent Action: CreditBureauAgent (Autopilot: Flow enforcement (KYC -> Credit))"},{"role":"system","content":"✅ CreditBureauAgent Success."},{"role":"system","content":"Agent Action: DocumentAgent (Autopilot: Flow enforcement (Credit -> Sanction))"},{"role":"system","content":"✅ DocumentAgent Success."},{"role":"system","content":"Congratulations! Your loan has been sanctioned."}],"eligibility_run":true,"kyc_verified":true,"credit_bureau_checked":true,"sanction_generated":true,"sanction_url":"/generated_letters/sanction_ConsoleUser.pdf"}}}
+
+SUCCESS (33.43s)
+
+[USER] Start Application. My name is ConsoleUser. My PAN is ABCDE1234F. My monthly income is 50000. I want a loan of 100000 for 12 months.
+[SYSTEM] Agent Action: EligibilityAgent (Deterministic Start: Extracted details via Fast Path.)
+[SYSTEM] ✅ EligibilityAgent Success.
+[SYSTEM] Agent Action: KYCAgent (Autopilot: Flow enforcement (Eligibility -> KYC))
+[SYSTEM] ✅ KYCAgent Success.
+[SYSTEM] Agent Action: CreditBureauAgent (Autopilot: Flow enforcement (KYC -> Credit))
+[SYSTEM] ✅ CreditBureauAgent Success.
+[SYSTEM] Agent Action: DocumentAgent (Autopilot: Flow enforcement (Credit -> Sanction))
+[SYSTEM] ✅ DocumentAgent Success.
+[SYSTEM] Congratulations! Your loan has been sanctioned.
+
+Stage: INIT
+Outcome: APPROVED
+Sanction Letter: /generated_letters/sanction_ConsoleUser.pdf

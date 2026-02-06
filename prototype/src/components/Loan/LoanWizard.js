@@ -80,7 +80,7 @@ const StepAmount = ({ data, onChange, onNext }) => {
                 </select>
             </div>
 
-            <button style={valid ? styles.btnPrimary : styles.btnDisabled} onClick={valid ? onNext : null}>
+            <button type="button" style={valid ? styles.btnPrimary : styles.btnDisabled} onClick={valid ? onNext : null}>
                 Continue
             </button>
         </div>
@@ -113,7 +113,7 @@ const StepProfile = ({ data, onChange, onNext }) => {
                 />
             </div>
 
-            <button style={valid ? styles.btnPrimary : styles.btnDisabled} onClick={valid ? onNext : null}>
+            <button type="button" style={valid ? styles.btnPrimary : styles.btnDisabled} onClick={valid ? onNext : null}>
                 Submit Application
             </button>
         </div>
@@ -146,43 +146,73 @@ const CheckItem = ({ label, delay }) => (
 
 const styles = {
     container: {
-        display: 'flex', justifyContent: 'center', paddingTop: 40,
+        display: 'flex', justifyContent: 'center', paddingTop: 60, paddingBottom: 60,
     },
     card: {
         width: '100%', maxWidth: 640,
-        background: 'white',
-        borderRadius: 24,
-        boxShadow: '0 10px 40px -10px rgba(0,0,0,0.1)',
+        background: 'var(--bg-card)',
+        borderRadius: 'var(--radius-card)',
+        boxShadow: 'var(--shadow-float)',
         overflow: 'hidden',
+        border: '1px solid var(--border-subtle)'
     },
     progressTrack: {
-        height: 6, background: '#F3F4F6',
+        height: 4, background: 'var(--bg-subtle)',
     },
     progressBar: {
-        height: '100%', background: '#2563EB', transition: 'width 0.4s ease',
+        height: '100%', background: 'var(--brand-highlight)', transition: 'width 0.4s ease',
     },
     content: {
-        padding: 48,
+        padding: '48px 40px',
     },
     stepContainer: {
-        display: 'flex', flexDirection: 'column', gap: 24,
+        display: 'flex', flexDirection: 'column', gap: 32,
     },
-    h2: { fontSize: 28, fontWeight: 700, margin: 0 },
-    p: { fontSize: 16, color: '#6B7280', margin: 0 },
-    field: { display: 'flex', flexDirection: 'column', gap: 8 },
-    label: { fontSize: 13, fontWeight: 600, color: '#374151', textTransform: 'uppercase', letterSpacing: '0.05em' },
-    input: { padding: 16, borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 16, outline: 'none' },
-    inputHuge: { padding: 16, borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 32, fontWeight: 600, outline: 'none' },
-    select: { padding: 16, borderRadius: 12, border: '1px solid #E5E7EB', fontSize: 16, outline: 'none', background: 'white' },
-    btnPrimary: { padding: 18, borderRadius: 12, border: 'none', background: '#2563EB', color: 'white', fontSize: 16, fontWeight: 600, cursor: 'pointer', marginTop: 16 },
-    btnDisabled: { padding: 18, borderRadius: 12, border: 'none', background: '#E5E7EB', color: '#9CA3AF', fontSize: 16, fontWeight: 600, cursor: 'not-allowed', marginTop: 16 },
+    h2: { fontSize: 32, fontWeight: 700, margin: 0, color: 'var(--text-primary)', letterSpacing: '-0.02em' },
+    p: { fontSize: 18, color: 'var(--text-secondary)', margin: '-8px 0 0 0', lineHeight: 1.5 },
+
+    field: { display: 'flex', flexDirection: 'column', gap: 12 },
+    label: { fontSize: 13, fontWeight: 600, color: 'var(--text-tertiary)', textTransform: 'uppercase', letterSpacing: '0.05em' },
+
+    input: {
+        padding: '16px 20px', borderRadius: 'var(--radius-btn)',
+        border: '1px solid var(--border-subtle)',
+        fontSize: 18, outline: 'none', color: 'var(--text-primary)',
+        transition: 'all 0.2s',
+        backgroundColor: 'var(--bg-page)'
+    },
+    inputHuge: {
+        padding: '20px 24px', borderRadius: 'var(--radius-btn)',
+        border: '1px solid var(--border-subtle)',
+        fontSize: 40, fontWeight: 700, outline: 'none', color: 'var(--brand-primary)',
+        backgroundColor: 'var(--bg-page)',
+        letterSpacing: '-0.02em'
+    },
+    select: {
+        padding: '16px 20px', borderRadius: 'var(--radius-btn)',
+        border: '1px solid var(--border-subtle)',
+        fontSize: 18, outline: 'none', background: 'var(--bg-page)', color: 'var(--text-primary)',
+        cursor: 'pointer'
+    },
+
+    btnPrimary: {
+        padding: '20px', borderRadius: 'var(--radius-btn)', border: 'none',
+        background: 'var(--brand-primary)', color: 'white',
+        fontSize: 18, fontWeight: 600, cursor: 'pointer', marginTop: 24,
+        boxShadow: 'var(--shadow-glow)', transition: 'transform 0.1s'
+    },
+    btnDisabled: {
+        padding: '20px', borderRadius: 'var(--radius-btn)', border: 'none',
+        background: 'var(--bg-subtle)', color: 'var(--text-tertiary)',
+        fontSize: 18, fontWeight: 600, cursor: 'not-allowed', marginTop: 24
+    },
 
     processingContainer: { textAlign: 'center', display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '24px 0' },
-    loaderPulse: { width: 64, height: 64, borderRadius: '50%', background: '#DBEAFE', animation: 'pulse 1.5s infinite', marginBottom: 24 },
-    procTitle: { fontSize: 20, fontWeight: 600, marginBottom: 8 },
-    procSub: { fontSize: 14, color: '#6B7280', marginBottom: 32 },
-    checks: { display: 'flex', flexDirection: 'column', gap: 12, alignItems: 'flex-start' },
-    checkItem: { display: 'flex', gap: 12, fontSize: 14, color: '#4B5563', opacity: 0, animation: 'fadeIn 0.5s forwards' },
+    loaderPulse: { width: 80, height: 80, borderRadius: '50%', background: 'var(--brand-light)', animation: 'pulse 2s infinite', marginBottom: 32 },
+    procTitle: { fontSize: 24, fontWeight: 600, marginBottom: 12, color: 'var(--text-primary)' },
+    procSub: { fontSize: 16, color: 'var(--text-secondary)', marginBottom: 40 },
+    checks: { display: 'flex', flexDirection: 'column', gap: 16, alignItems: 'flex-start' },
+    checkItem: { display: 'flex', gap: 12, fontSize: 16, color: 'var(--text-secondary)', opacity: 0, animation: 'fadeIn 0.5s forwards', alignItems: 'center' },
 };
 
 /* --- Global animations required in index.css for full effect, adding backup styles here --- */

@@ -31,6 +31,7 @@ SESSIONS: Dict[str, SessionState] = {}
 class ChatRequest(BaseModel):
     session_id: str
     message: str
+    email: Optional[str] = None # Added for persistence binding
 
 class ChatResponse(BaseModel):
     reply: str
@@ -38,24 +39,79 @@ class ChatResponse(BaseModel):
     data: Optional[Dict[str, Any]] = None
 
 # ---------- Endpoints ----------
+from database import db
+
+@app.on_event("startup")
+async def startup_db():
+    db.connect()
+
+class LoginRequest(BaseModel):
+    email: str
+    password: str
+
+class SignupRequest(BaseModel):
+    name: str
+    email: str
+    password: str
+
+@app.post("/auth/signup")
+async def signup(req: SignupRequest):
+    user_id = await db.create_user(req.dict())
+    if not user_id:
+        return {"success": False, "message": "Email already exists"}
+    return {"success": True, "user": {"name": req.name, "email": req.email}}
+
+@app.post("/auth/login")
+async def login(req: LoginRequest):
+    user = await db.get_user(req.email)
+    if not user or user.get("password") != req.password:
+        return {"success": False, "message": "Invalid credentials"}
+    
+    # Restore State if exists
+    active_loan = user.get("active_loan")
+    if active_loan:
+        # Re-hydrate memory
+        sid = active_loan["session_id"]
+        SESSIONS[sid] = SessionState(**active_loan)
+        return {
+            "success": True, 
+            "user": {"name": user["name"], "email": user["email"]},
+            "restored_state": active_loan
+        }
+
+    return {"success": True, "user": {"name": user["name"], "email": user["email"]}}
+
+@app.get("/state/{email}")
+async def get_state_by_email(email: str):
+    user = await db.get_user(email)
+    if user and user.get("active_loan"):
+        return {"success": True, "state": user["active_loan"]}
+    return {"success": False}
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat_endpoint(req: ChatRequest):
     # 1. Retrieve or Create Session
     if req.session_id not in SESSIONS:
+        # If not in memory (restart case), try to verify if it matches valid active loan? 
+        # For now, just create new.
         SESSIONS[req.session_id] = SessionState(session_id=req.session_id)
     
     session = SESSIONS[req.session_id]
     
     # 2. Run Master Agent
-    # The Master Agent handles the entire Think-Act-Observe loop
     result = master_agent.run_step(session, req.message)
     
     # 3. Handle UI Actions (Reset, etc)
     if result.get("ui_action") == "RESET_UI":
         SESSIONS[req.session_id] = SessionState(session_id=req.session_id) # Hard reset
     
-    # 4. Return Response
+    # 4. PERSIST STATE (If email linked)
+    if req.email:
+        # Convert Pydantic to dict
+        state_dict = session.dict()
+        await db.save_loan_state(req.email, state_dict)
+
+    # 5. Return Response
     return ChatResponse(
         reply=result.get("reply", ""),
         ui_action=result.get("ui_action"),

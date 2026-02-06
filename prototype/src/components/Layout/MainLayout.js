@@ -7,14 +7,21 @@ const DashboardLayout = ({ children, user, onLogout }) => {
             <header style={styles.header}>
                 <div style={styles.headerContent}>
                     <div style={styles.brand}>
-                        <div style={styles.logoMark} />
-                        <span style={styles.brandName}>Orchestrator</span>
+                        <div style={styles.logoMark}>
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" />
+                            </svg>
+                        </div>
+                        <span style={styles.brandName}>ROVEXA</span>
                     </div>
 
                     <div style={styles.userControls}>
-                        <span style={styles.userName}>Hello, {user?.name || 'User'}</span>
+                        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', marginRight: 8 }}>
+                            <span style={styles.userName}>{user?.name || 'Guest User'}</span>
+                            <span style={styles.userEmail}>{user?.email || 'guest@rovexa.com'}</span>
+                        </div>
+                        <div style={styles.avatar}>{user?.name?.charAt(0) || 'G'}</div>
                         <button onClick={onLogout} style={styles.logoutLink}>Sign Out</button>
-                        <div style={styles.avatar}>{user?.name?.charAt(0) || 'U'}</div>
                     </div>
                 </div>
             </header>
@@ -27,11 +34,11 @@ const DashboardLayout = ({ children, user, onLogout }) => {
             {/* Footer */}
             <footer style={styles.footer}>
                 <div style={styles.footerContent}>
-                    <span>&copy; 2026 Orchestrator Financial Services. All rights reserved.</span>
+                    <span>&copy; 2026 ROVEXA Financial Technologies. All rights reserved.</span>
                     <div style={styles.footerLinks}>
-                        <span>Privacy</span>
-                        <span>Terms</span>
-                        <span>Security</span>
+                        <span>Privacy Policy</span>
+                        <span>Terms of Service</span>
+                        <span>Security Center</span>
                     </div>
                 </div>
             </footer>
@@ -43,57 +50,67 @@ const styles = {
     appContainer: {
         minHeight: '100vh',
         display: 'flex', flexDirection: 'column',
-        background: '#F9FAFB',
+        background: '#0F172A', // Darker, premium background
+        fontFamily: "'Inter', sans-serif"
     },
     header: {
-        height: 64,
-        background: 'white',
-        borderBottom: '1px solid #E5E7EB',
+        height: 72,
+        background: 'rgba(255, 255, 255, 0.95)',
+        backdropFilter: 'blur(10px)',
+        borderBottom: '1px solid #E2E8F0',
         position: 'sticky', top: 0, zIndex: 50,
     },
     headerContent: {
-        maxWidth: 1024, margin: '0 auto',
-        height: '100%', padding: '0 24px',
+        maxWidth: 1200, margin: '0 auto',
+        height: '100%', padding: '0 32px',
         display: 'flex', alignItems: 'center', justifyContent: 'space-between',
     },
     brand: {
-        display: 'flex', alignItems: 'center', gap: 10,
+        display: 'flex', alignItems: 'center', gap: 12,
     },
     logoMark: {
-        width: 28, height: 28, borderRadius: 6, background: '#2563EB',
+        width: 36, height: 36, borderRadius: 8, background: '#0F172A',
+        display: 'flex', alignItems: 'center', justifyContent: 'center',
+        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
     },
     brandName: {
-        fontSize: 16, fontWeight: 700, color: '#111827',
+        fontSize: 20, fontWeight: 800, color: '#0F172A', letterSpacing: '-0.02em'
     },
     userControls: {
         display: 'flex', alignItems: 'center', gap: 16,
     },
     userName: {
-        fontSize: 14, color: '#4B5563', fontWeight: 500,
+        fontSize: 14, color: '#0F172A', fontWeight: 600, lineHeight: 1.2
+    },
+    userEmail: {
+        fontSize: 12, color: '#64748B', fontWeight: 400,
     },
     logoutLink: {
-        background: 'none', border: 'none', color: '#9CA3AF', fontSize: 13, cursor: 'pointer',
+        background: 'none', border: 'none', color: '#94A3B8', fontSize: 13, cursor: 'pointer',
+        padding: '4px 8px', borderRadius: 4, transition: 'all 0.2s',
+        ':hover': { color: '#EF4444' }
     },
     avatar: {
-        width: 32, height: 32, borderRadius: '50%', background: '#EFF6FF', color: '#2563EB',
-        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 600, fontSize: 14,
+        width: 40, height: 40, borderRadius: '50%', background: '#F1F5F9', color: '#0F172A',
+        display: 'flex', alignItems: 'center', justifyContent: 'center', fontWeight: 700, fontSize: 16,
+        border: '2px solid #FFFFFF', boxShadow: '0 0 0 2px #E2E8F0'
     },
     main: {
         flex: 1,
-        width: '100%', maxWidth: 1024, margin: '0 auto',
-        padding: '32px 24px',
+        width: '100%', maxWidth: 1200, margin: '0 auto',
+        padding: '40px 32px',
     },
     footer: {
-        borderTop: '1px solid #E5E7EB',
-        background: 'white',
-        padding: '32px 0',
+        borderTop: '1px solid #1E293B',
+        background: '#0F172A',
+        padding: '40px 0',
     },
     footerContent: {
-        maxWidth: 1024, margin: '0 auto', padding: '0 24px',
-        display: 'flex', justifyContent: 'space-between', color: '#9CA3AF', fontSize: 13,
+        maxWidth: 1200, margin: '0 auto', padding: '0 32px',
+        display: 'flex', justifyContent: 'space-between', color: '#94A3B8', fontSize: 13,
     },
     footerLinks: {
-        display: 'flex', gap: 24,
+        display: 'flex', gap: 32,
     }
 };
 
