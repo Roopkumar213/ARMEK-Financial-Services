@@ -2,7 +2,6 @@ import React, { useEffect, useState } from "react";
 import DashboardLayout from "./components/Layout/MainLayout";
 import AuthScreen from "./components/Auth/AuthScreen";
 import LoanWizard from "./components/Loan/LoanWizard";
-import DashboardPanel from "./components/Dashboard/DashboardPanel";
 import ProcessingView from "./components/Dashboard/ProcessingView";
 import DecisionScreen from "./components/Dashboard/DecisionScreen";
 import { BACKEND_URL, API_BASE_URL } from "./config";
@@ -23,8 +22,6 @@ function App() {
   const [currentUser, setCurrentUser] = useState(null);
   const [sessionId, setSessionId] = useState(null);
   const [sessionState, setSessionState] = useState(null); // Backend State
-  const [rejectionReason, setRejectionReason] = useState(null);
-  const [sanctionUrl, setSanctionUrl] = useState(null);
   const [history, setHistory] = useState([]); // Live Agent Logs
 
   // --- PERSISTENCE INIT ---
@@ -45,7 +42,6 @@ function App() {
               setSessionId(state.session_id);
               setSessionState(state);
               if (state.conversation_history) setHistory(state.conversation_history);
-              if (state.sanction_url) setSanctionUrl(`${API_BASE_URL}${state.sanction_url}`);
 
               if (state.sanction_generated) setCurrentView('DECISION');
               else if (state.eligibility_run) setCurrentView('PROCESSING');
@@ -86,7 +82,6 @@ function App() {
       setSessionId(state.session_id);
       setSessionState(state);
       if (state.conversation_history) setHistory(state.conversation_history);
-      if (state.sanction_url) setSanctionUrl(`${API_BASE_URL}${state.sanction_url}`);
 
       // Determine View
       if (state.sanction_generated) {
@@ -106,8 +101,6 @@ function App() {
     setCurrentUser(null);
     setSessionId(null);
     setSessionState(null);
-    setRejectionReason(null);
-    setSanctionUrl(null);
     setHistory([]);
     setCurrentView('AUTH');
   };
@@ -164,12 +157,6 @@ function App() {
         if (data.data.state.conversation_history) {
           setHistory(data.data.state.conversation_history);
         }
-        if (data.data.state.sanction_url) {
-          setSanctionUrl(`${API_BASE_URL}${data.data.state.sanction_url}`);
-        }
-      }
-      if (data.ui_action === "SHOW_REJECTION") {
-        setRejectionReason(data.data.reason);
       }
     } catch (err) {
       console.error("Backend Error", err);
@@ -179,8 +166,6 @@ function App() {
   const resetApplication = () => {
     // Reset backend
     orchestrate("Restart Application");
-    setRejectionReason(null);
-    setSanctionUrl(null);
     setCurrentView('DASHBOARD');
   };
 
