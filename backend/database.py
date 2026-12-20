@@ -2,9 +2,12 @@ import os
 import logging
 from motor.motor_asyncio import AsyncIOMotorClient
 
-# REAL PROD DB (User Provided)
-MONGO_URI = "mongodb+srv://roopkumar3244_db_user:pg3Qq1hp1xLzxKOP@cluster0.aohu7fr.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0"
-DB_NAME = "rovexa_db"
+# REAL PROD DB (Env var overrides fallback)
+MONGO_URI = os.getenv(
+    "MONGO_URI",
+    "mongodb+srv://roopkumar3244_db_user:pg3Qq1hp1xLzxKOP@cluster0.aohu7fr.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+)
+DB_NAME = os.getenv("DB_NAME", "rovexa_db")
 
 class Database:
     client: AsyncIOMotorClient = None
