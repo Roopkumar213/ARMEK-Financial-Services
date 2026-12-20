@@ -27,7 +27,11 @@ app.mount("/generated_letters", StaticFiles(directory="generated_letters"), name
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok"}
+    return {
+        "status": "ok",
+        "db_initialized": db.client is not None,
+        "db_error": db.last_error,
+    }
 
 # ---------- Singleton Agents ----------
 master_agent = MasterAgent()

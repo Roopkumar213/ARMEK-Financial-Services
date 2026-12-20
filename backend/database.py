@@ -11,17 +11,26 @@ DB_NAME = os.getenv("DB_NAME", "rovexa_db")
 
 class Database:
     client: AsyncIOMotorClient = None
-    
+    last_error: str = None
+
     def connect(self):
         try:
             logging.info("🌍 Connecting to MongoDB Atlas...")
-            self.client = AsyncIOMotorClient(MONGO_URI)
+            uri = os.getenv(
+                "MONGO_URI",
+                "mongodb+srv://roopkumar3244_db_user:pg3Qq1hp1xLzxKOP@cluster0.aohu7fr.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
+            ).strip().strip('"').strip("'")
+            self.client = AsyncIOMotorClient(uri, serverSelectionTimeoutMS=10000)
+            self.last_error = None
             logging.info("✅ MongoDB Client Initialized")
         except Exception as e:
             logging.error(f"❌ Failed to connect to MongoDB: {e}")
+            self.last_error = str(e)
             self.client = None
 
     def get_db(self):
+        if not self.client:
+            self.connect()
         return self.client[DB_NAME] if self.client else None
     
     async def create_user(self, user_data: dict):
