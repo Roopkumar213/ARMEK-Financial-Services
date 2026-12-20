@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { API_BASE_URL } from '../../config';
 
 const AuthScreen = ({ onLogin }) => {
     const [isLogin, setIsLogin] = useState(true);
@@ -14,7 +15,7 @@ const AuthScreen = ({ onLogin }) => {
         setError('');
         setLoading(true);
 
-        const endpoint = isLogin ? 'http://localhost:8000/auth/login' : 'http://localhost:8000/auth/signup';
+        const endpoint = isLogin ? `${API_BASE_URL}/auth/login` : `${API_BASE_URL}/auth/signup`;
         const payload = isLogin ? { email, password } : { name, email, password };
 
         try {

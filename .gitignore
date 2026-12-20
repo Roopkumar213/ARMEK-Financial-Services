@@ -15,3 +15,7 @@ build/
 
 # OS
 .DS_Store
+
+# Netlify
+.netlify/
+

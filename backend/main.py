@@ -1,5 +1,6 @@
 # main.py
 import logging
+import os
 import uvicorn
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
@@ -21,7 +22,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+os.makedirs("generated_letters", exist_ok=True)
 app.mount("/generated_letters", StaticFiles(directory="generated_letters"), name="generated_letters")
+
+@app.get("/health")
+async def health_check():
+    return {"status": "ok"}
 
 # ---------- Singleton Agents ----------
 master_agent = MasterAgent()

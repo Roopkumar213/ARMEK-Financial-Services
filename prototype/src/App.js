@@ -5,9 +5,7 @@ import LoanWizard from "./components/Loan/LoanWizard";
 import DashboardPanel from "./components/Dashboard/DashboardPanel";
 import ProcessingView from "./components/Dashboard/ProcessingView";
 import DecisionScreen from "./components/Dashboard/DecisionScreen";
-
-/* --- BACKEND CONFIG --- */
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL || "http://localhost:8000/chat";
+import { BACKEND_URL, API_BASE_URL } from "./config";
 
 function generateUUID() {
   return crypto.randomUUID();
@@ -38,7 +36,7 @@ function App() {
         setCurrentUser(user);
 
         // FETCH STATE FROM BACKEND
-        fetch(`${BACKEND_URL.replace('/chat', '')}/state/${user.email}`)
+        fetch(`${API_BASE_URL}/state/${user.email}`)
           .then(res => res.json())
           .then(data => {
             if (data.success && data.state) {
@@ -47,7 +45,7 @@ function App() {
               setSessionId(state.session_id);
               setSessionState(state);
               if (state.conversation_history) setHistory(state.conversation_history);
-              if (state.sanction_url) setSanctionUrl(`http://localhost:8000${state.sanction_url}`);
+              if (state.sanction_url) setSanctionUrl(`${API_BASE_URL}${state.sanction_url}`);
 
               if (state.sanction_generated) setCurrentView('DECISION');
               else if (state.eligibility_run) setCurrentView('PROCESSING');
@@ -88,7 +86,7 @@ function App() {
       setSessionId(state.session_id);
       setSessionState(state);
       if (state.conversation_history) setHistory(state.conversation_history);
-      if (state.sanction_url) setSanctionUrl(`http://localhost:8000${state.sanction_url}`);
+      if (state.sanction_url) setSanctionUrl(`${API_BASE_URL}${state.sanction_url}`);
 
       // Determine View
       if (state.sanction_generated) {
@@ -167,7 +165,7 @@ function App() {
           setHistory(data.data.state.conversation_history);
         }
         if (data.data.state.sanction_url) {
-          setSanctionUrl(`http://localhost:8000${data.data.state.sanction_url}`);
+          setSanctionUrl(`${API_BASE_URL}${data.data.state.sanction_url}`);
         }
       }
       if (data.ui_action === "SHOW_REJECTION") {
@@ -213,6 +211,8 @@ function App() {
         <DecisionScreen
           sessionState={sessionState}
           onRestart={resetApplication}
+          history={history}
+          onSendMessage={(msg) => orchestrate(msg)}
         />
       )}
 
