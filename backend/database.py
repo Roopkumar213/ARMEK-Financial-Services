@@ -1,5 +1,6 @@
 import os
 import logging
+from urllib.parse import quote_plus, unquote
 from motor.motor_asyncio import AsyncIOMotorClient
 
 # REAL PROD DB (Env var overrides fallback)
@@ -9,6 +10,23 @@ MONGO_URI = os.getenv(
 )
 DB_NAME = os.getenv("DB_NAME", "rovexa_db")
 
+def _encode_mongo_uri(uri: str) -> str:
+    """Percent-encode username and password in a MongoDB URI per RFC 3986."""
+    if "://" not in uri or "@" not in uri:
+        return uri
+    scheme, rest = uri.split("://", 1)
+    before_query, *query_parts = rest.split("?", 1)
+    if "@" not in before_query:
+        return uri
+    userinfo, host_and_path = before_query.rsplit("@", 1)
+    if ":" not in userinfo:
+        return uri
+    user, password = userinfo.split(":", 1)
+    encoded_userinfo = f"{quote_plus(unquote(user))}:{quote_plus(unquote(password))}"
+    query_suffix = f"?{query_parts[0]}" if query_parts else ""
+    return f"{scheme}://{encoded_userinfo}@{host_and_path}{query_suffix}"
+
+
 class Database:
     client: AsyncIOMotorClient = None
     last_error: str = None
@@ -16,10 +34,11 @@ class Database:
     def connect(self):
         try:
             logging.info("🌍 Connecting to MongoDB Atlas...")
-            uri = os.getenv(
+            raw_uri = os.getenv(
                 "MONGO_URI",
                 "mongodb+srv://roopkumar3244_db_user:pg3Qq1hp1xLzxKOP@cluster0.aohu7fr.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0",
             ).strip().strip('"').strip("'")
+            uri = _encode_mongo_uri(raw_uri)
             self.client = AsyncIOMotorClient(uri, serverSelectionTimeoutMS=10000)
             self.last_error = None
             logging.info("✅ MongoDB Client Initialized")
