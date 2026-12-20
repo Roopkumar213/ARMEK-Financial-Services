@@ -1,0 +1,17 @@
+:root {
+  color-scheme: dark;
+  --obsidian: #070b14;
+  --slate: #0e1525;
+  --panel: rgba(19, 31, 45, 0.84);
+  --ink: #f1f7f5;
+  --muted: #a1b3bc;
+  --line: #324451;
+  --mint: #80f6c9;
+  --emerald: #10b981;
+  --cyan: #06b6d4;
+  --violet: #8b5cf6;
+  --gold: #fbbf24;
+  --font: Inter, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", Consolas, monospace;
+  --display: Georgia, "Times New Roman", serif;
+}
